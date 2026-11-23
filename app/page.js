@@ -72,37 +72,49 @@ export default function Home() {
     return () => { cancelled = true; };
   }, [loadPage]);
 
-  // The hero is ranked by positive votes first, with comments and saves
-  // used as the engagement tie-breaker. Only image posts can be featured.
+  // Build the hero from real image posts. Count likes/comments per post so
+  // one restricted or failed aggregate query cannot blank the entire carousel.
   useEffect(() => {
     let cancelled = false;
     async function loadFeatured() {
-      const [{ data: postData, error: postError }, { data: voteData, error: voteError },
-        { data: commentData, error: commentError }] = await Promise.all([
-        supabase.from("posts").select("*").order("created_at", { ascending: false }).limit(500),
-        supabase.from("votes").select("post_id,value"),
-        supabase.from("comments").select("post_id"),
-      ]);
-      if (postError || voteError || commentError) {
-        console.error("Could not load trending hero posts", { postError, voteError, commentError });
+      const { data: postData, error: postError } = await supabase
+        .from("posts")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(500);
+
+      if (postError) {
+        console.error("Could not load posts for the trending carousel", postError);
         return;
       }
-      const likes = new Map();
-      const comments = new Map();
-      (voteData || []).forEach((vote) => {
-        if (Number(vote.value) === 1) likes.set(vote.post_id, (likes.get(vote.post_id) || 0) + 1);
-      });
-      (commentData || []).forEach((comment) => comments.set(comment.post_id, (comments.get(comment.post_id) || 0) + 1));
-      const ranked = (postData || []).map((post) => ({
-        ...mapPost(post),
-        likes: likes.get(post.id) || 0,
-        comments: comments.get(post.id) || 0,
-      })).filter((post) => post.mediaUrls.length > 0)
-        .sort((a, b) => b.likes - a.likes
-          || b.comments - a.comments
-          || new Date(b.createdAt) - new Date(a.createdAt))
-        .slice(0, 5);
-      if (!cancelled) setFeaturedPosts(ranked);
+
+      const candidates = (postData || [])
+        .map(mapPost)
+        .filter((post) => post.mediaUrls.some((url) => typeof url === "string" && url.trim()))
+        .slice(0, 100);
+
+      if (!candidates.length) {
+        if (!cancelled) setFeaturedPosts([]);
+        return;
+      }
+
+      const ranked = await Promise.all(candidates.map(async (post) => {
+        const [{ count: likes, error: likesError }, { count: comments, error: commentsError }] = await Promise.all([
+          supabase.from("votes").select("id", { count: "exact", head: true })
+            .eq("post_id", post.id).eq("value", 1),
+          supabase.from("comments").select("id", { count: "exact", head: true })
+            .eq("post_id", post.id),
+        ]);
+        if (likesError) console.warn("Like count unavailable for featured post", post.id, likesError);
+        if (commentsError) console.warn("Comment count unavailable for featured post", post.id, commentsError);
+        return { ...post, likes: likesError ? 0 : (likes || 0), comments: commentsError ? 0 : (comments || 0) };
+      }));
+
+      ranked.sort((a, b) => b.likes - a.likes
+        || b.comments - a.comments
+        || new Date(b.createdAt) - new Date(a.createdAt));
+
+      if (!cancelled) setFeaturedPosts(ranked.slice(0, 5));
     }
     loadFeatured();
     return () => { cancelled = true; };
