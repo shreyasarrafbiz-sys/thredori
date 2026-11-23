@@ -100,7 +100,7 @@ export default function Home() {
 
       const ranked = await Promise.all(candidates.map(async (post) => {
         const [{ count: likes, error: likesError }, { count: comments, error: commentsError }] = await Promise.all([
-          supabase.from("votes").select("id", { count: "exact", head: true })
+          supabase.from("votes").select("post_id", { count: "exact", head: true })
             .eq("post_id", post.id).eq("value", 1),
           supabase.from("comments").select("id", { count: "exact", head: true })
             .eq("post_id", post.id),
