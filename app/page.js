@@ -72,8 +72,8 @@ export default function Home() {
     return () => { cancelled = true; };
   }, [loadPage]);
 
-  // Build the hero from real image posts. Count likes/comments per post so
-  // one restricted or failed aggregate query cannot blank the entire carousel.
+  // Load the hero feed in three batched queries. Avoid one request per post:
+// the previous N+1 pattern could leave the hero waiting on up to 200 requests.
   useEffect(() => {
     let cancelled = false;
     async function loadFeatured() {
@@ -81,7 +81,7 @@ export default function Home() {
         .from("posts")
         .select("*")
         .order("created_at", { ascending: false })
-        .limit(500);
+        .limit(1000);
 
       if (postError) {
         console.error("Could not load posts for the trending carousel", postError);
@@ -90,27 +90,35 @@ export default function Home() {
 
       const candidates = (postData || [])
         .map(mapPost)
-        .filter((post) => post.mediaUrls.some((url) => typeof url === "string" && url.trim()))
-        .slice(0, 100);
+        .filter((post) => post.mediaUrls.some((url) => typeof url === "string" && url.trim()));
 
       if (!candidates.length) {
         if (!cancelled) setFeaturedPosts([]);
         return;
       }
 
-      const ranked = await Promise.all(candidates.map(async (post) => {
-        const [{ count: likes, error: likesError }, { count: comments, error: commentsError }] = await Promise.all([
-          supabase.from("votes").select("post_id", { count: "exact", head: true })
-            .eq("post_id", post.id).eq("value", 1),
-          supabase.from("comments").select("id", { count: "exact", head: true })
-            .eq("post_id", post.id),
-        ]);
-        if (likesError) console.warn("Like count unavailable for featured post", post.id, likesError);
-        if (commentsError) console.warn("Comment count unavailable for featured post", post.id, commentsError);
-        return { ...post, likes: likesError ? 0 : (likes || 0), comments: commentsError ? 0 : (comments || 0) };
-      }));
+      const [{ data: voteData, error: voteError }, { data: commentData, error: commentError }] = await Promise.all([
+        supabase.from("votes").select("post_id,value").limit(10000),
+        supabase.from("comments").select("post_id").limit(10000),
+      ]);
 
-      ranked.sort((a, b) => b.likes - a.likes
+      if (voteError) console.warn("Could not load vote totals for trending posts; ranking by comments and recency", voteError);
+      if (commentError) console.warn("Could not load comment totals for trending posts; ranking by likes and recency", commentError);
+
+      const likesByPost = new Map();
+      const commentsByPost = new Map();
+      (voteData || []).forEach((vote) => {
+        if (Number(vote.value) === 1) likesByPost.set(vote.post_id, (likesByPost.get(vote.post_id) || 0) + 1);
+      });
+      (commentData || []).forEach((comment) => {
+        commentsByPost.set(comment.post_id, (commentsByPost.get(comment.post_id) || 0) + 1);
+      });
+
+      const ranked = candidates.map((post) => ({
+        ...post,
+        likes: likesByPost.get(post.id) || 0,
+        comments: commentsByPost.get(post.id) || 0,
+      })).sort((a, b) => b.likes - a.likes
         || b.comments - a.comments
         || new Date(b.createdAt) - new Date(a.createdAt));
 
