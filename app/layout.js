@@ -1,5 +1,6 @@
 import "./globals.css";
 import Sidebar from "../components/Sidebar";
+import { Analytics } from "@vercel/analytics/next";
 
 export const metadata = {
   title: "Thredori — a community for people with great taste",
@@ -12,6 +13,7 @@ export default function RootLayout({ children }) {
       <body>
         <Sidebar />
         <div className="app-content">{children}</div>
+        <Analytics />
       </body>
     </html>
   );
