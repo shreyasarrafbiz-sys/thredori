@@ -34,6 +34,7 @@ export default function Home() {
   const [featuredPosts, setFeaturedPosts] = useState([]);
   const [activeFeatured, setActiveFeatured] = useState(0);
   const [featuredAspectRatio, setFeaturedAspectRatio] = useState(1.43);
+  const [featuredImageRatios, setFeaturedImageRatios] = useState({});
   const [carouselPaused, setCarouselPaused] = useState(false);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
@@ -156,6 +157,12 @@ export default function Home() {
   }, [activeFeatured, featuredPosts.length]);
 
   useEffect(() => {
+    const activePost = featuredPosts[activeFeatured];
+    const ratio = activePost ? featuredImageRatios[activePost.id] : null;
+    if (ratio) setFeaturedAspectRatio(ratio);
+  }, [activeFeatured, featuredPosts, featuredImageRatios]);
+
+  useEffect(() => {
     const node = sentinelRef.current;
     if (!node || loadingPosts || search.trim() || !hasMore || loadingMore) return;
     const observer = new IntersectionObserver((entries) => {
@@ -207,7 +214,7 @@ export default function Home() {
                 <div className="featured-track" style={{ transform: `translateX(-${activeFeatured * 100}%)` }}>
                   {featuredPosts.map((post, index) => (
                     <Link href={`/post/${post.id}`} className="featured-slide" key={post.id} aria-label={`Featured find ${index + 1}: ${post.name || post.category}`}>
-                      <img src={post.mediaUrls[0]} alt={post.name || "Trending community find"} onLoad={(event) => { if (index === activeFeatured) { const image = event.currentTarget; if (image.naturalWidth && image.naturalHeight) setFeaturedAspectRatio(image.naturalWidth / image.naturalHeight); } }} />
+                      <img src={post.mediaUrls[0]} alt={post.name || "Trending community find"} onLoad={(event) => { const image = event.currentTarget; if (image.naturalWidth && image.naturalHeight) { const ratio = image.naturalWidth / image.naturalHeight; setFeaturedImageRatios((current) => ({ ...current, [post.id]: ratio })); if (index === activeFeatured) setFeaturedAspectRatio(ratio); } }} />
                       <div className="featured-overlay">
                         <span className="featured-label">{post.likes === null ? "FROM THE EVERYTHING FEED" : `TOP UPVOTED · ${String(index + 1).padStart(2, "0")}`}</span>
                         <strong>{post.name || "A community find"}</strong>
