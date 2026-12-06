@@ -91,12 +91,13 @@ export default function Home() {
     }
 
     async function loadFeatured() {
+      let candidates = [];
       try {
         const postData = await fetchAll(() => supabase
           .from("posts")
           .select("*")
           .order("created_at", { ascending: false }));
-        const candidates = postData
+        candidates = postData
           .map(mapPost)
           .filter((post) => post.mediaUrls.some((url) => typeof url === "string" && url.trim()));
 
@@ -128,11 +129,15 @@ export default function Home() {
           setActiveFeatured(0);
         }
       } catch (error) {
-        console.error("Could not load the most-upvoted Thredori finds", error);
-        if (!cancelled) setFeaturedPosts([]);
+        console.error("Could not load vote-ranked Thredori finds; showing recent Everything posts instead", error);
+        // Keep the hero populated if vote reads are restricted or temporarily unavailable.
+        // Do not label these as top-upvoted because their ranking could not be verified.
+        if (!cancelled) {
+          setFeaturedPosts(candidates.slice(0, 5).map((post) => ({ ...post, likes: null })));
+          setActiveFeatured(0);
+        }
       }
     }
-
     loadFeatured();
     return () => { cancelled = true; };
   }, []);
@@ -203,9 +208,9 @@ export default function Home() {
                     <Link href={`/post/${post.id}`} className="featured-slide" key={post.id} aria-label={`Featured find ${index + 1}: ${post.name || post.category}`}>
                       <img src={post.mediaUrls[0]} alt={post.name || "Trending community find"} />
                       <div className="featured-overlay">
-                        <span className="featured-label">THREDORI TOP PICKS · {String(index + 1).padStart(2, "0")}</span>
+                        <span className="featured-label">{post.likes === null ? "FROM THE EVERYTHING FEED" : `TOP UPVOTED · ${String(index + 1).padStart(2, "0")}`}</span>
                         <strong>{post.name || "A community find"}</strong>
-                        <span>{post.category} <i>·</i> ▲ {post.likes} upvotes</span>
+                        <span>{post.category} {post.likes === null ? "" : <> <i>·</i> ▲ {post.likes} upvotes</>}</span>
                       </div>
                     </Link>
                   ))}
