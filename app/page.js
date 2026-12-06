@@ -39,6 +39,7 @@ export default function Home() {
   const [loadingPosts, setLoadingPosts] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const sentinelRef = useRef(null);
+  const carouselTouchStart = useRef(null);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setUser(data.user));
@@ -72,58 +73,66 @@ export default function Home() {
     return () => { cancelled = true; };
   }, [loadPage]);
 
-  // Load the hero feed in three batched queries. Avoid one request per post:
-// the previous N+1 pattern could leave the hero waiting on up to 200 requests.
+  // Rank every image post by its real upvote count. Paginate each query so
+  // Supabase row caps cannot silently truncate the ranking.
   useEffect(() => {
     let cancelled = false;
-    async function loadFeatured() {
-      const { data: postData, error: postError } = await supabase
-        .from("posts")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(1000);
+    const batchSize = 1000;
 
-      if (postError) {
-        console.error("Could not load posts for the trending carousel", postError);
-        return;
+    async function fetchAll(makeQuery) {
+      const rows = [];
+      for (let from = 0; ; from += batchSize) {
+        const { data, error } = await makeQuery().range(from, from + batchSize - 1);
+        if (error) throw error;
+        rows.push(...(data || []));
+        if (!data || data.length < batchSize) break;
       }
-
-      const candidates = (postData || [])
-        .map(mapPost)
-        .filter((post) => post.mediaUrls.some((url) => typeof url === "string" && url.trim()));
-
-      if (!candidates.length) {
-        if (!cancelled) setFeaturedPosts([]);
-        return;
-      }
-
-      const [{ data: voteData, error: voteError }, { data: commentData, error: commentError }] = await Promise.all([
-        supabase.from("votes").select("post_id,value").limit(10000),
-        supabase.from("comments").select("post_id").limit(10000),
-      ]);
-
-      if (voteError) console.warn("Could not load vote totals for trending posts; ranking by comments and recency", voteError);
-      if (commentError) console.warn("Could not load comment totals for trending posts; ranking by likes and recency", commentError);
-
-      const likesByPost = new Map();
-      const commentsByPost = new Map();
-      (voteData || []).forEach((vote) => {
-        if (Number(vote.value) === 1) likesByPost.set(vote.post_id, (likesByPost.get(vote.post_id) || 0) + 1);
-      });
-      (commentData || []).forEach((comment) => {
-        commentsByPost.set(comment.post_id, (commentsByPost.get(comment.post_id) || 0) + 1);
-      });
-
-      const ranked = candidates.map((post) => ({
-        ...post,
-        likes: likesByPost.get(post.id) || 0,
-        comments: commentsByPost.get(post.id) || 0,
-      })).sort((a, b) => b.likes - a.likes
-        || b.comments - a.comments
-        || new Date(b.createdAt) - new Date(a.createdAt));
-
-      if (!cancelled) setFeaturedPosts(ranked.slice(0, 5));
+      return rows;
     }
+
+    async function loadFeatured() {
+      try {
+        const postData = await fetchAll(() => supabase
+          .from("posts")
+          .select("*")
+          .order("created_at", { ascending: false }));
+        const candidates = postData
+          .map(mapPost)
+          .filter((post) => post.mediaUrls.some((url) => typeof url === "string" && url.trim()));
+
+        if (!candidates.length) {
+          if (!cancelled) setFeaturedPosts([]);
+          return;
+        }
+
+        const postIds = new Set(candidates.map((post) => post.id));
+        const voteData = await fetchAll(() => supabase
+          .from("votes")
+          .select("post_id,value")
+          .eq("value", 1));
+
+        const likesByPost = new Map();
+        voteData.forEach((vote) => {
+          if (postIds.has(vote.post_id)) {
+            likesByPost.set(vote.post_id, (likesByPost.get(vote.post_id) || 0) + 1);
+          }
+        });
+
+        const ranked = candidates
+          .map((post) => ({ ...post, likes: likesByPost.get(post.id) || 0 }))
+          .sort((a, b) => b.likes - a.likes
+            || new Date(b.createdAt) - new Date(a.createdAt));
+
+        if (!cancelled) {
+          setFeaturedPosts(ranked.slice(0, 5));
+          setActiveFeatured(0);
+        }
+      } catch (error) {
+        console.error("Could not load the most-upvoted Thredori finds", error);
+        if (!cancelled) setFeaturedPosts([]);
+      }
+    }
+
     loadFeatured();
     return () => { cancelled = true; };
   }, []);
@@ -188,7 +197,7 @@ export default function Home() {
           </div>
           <div className="hero-art" aria-label="Top community finds, ranked by likes and engagement" onMouseEnter={() => setCarouselPaused(true)} onMouseLeave={() => setCarouselPaused(false)} onFocus={() => setCarouselPaused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setCarouselPaused(false); }}>
             {featuredPosts.length > 0 ? (
-              <div className="featured-carousel">
+              <div className="featured-carousel" onTouchStart={(event) => { carouselTouchStart.current = event.touches[0].clientX; }} onTouchEnd={(event) => { if (carouselTouchStart.current === null) return; const delta = event.changedTouches[0].clientX - carouselTouchStart.current; carouselTouchStart.current = null; if (Math.abs(delta) > 45 && featuredPosts.length > 1) setActiveFeatured((current) => (current + (delta < 0 ? 1 : -1) + featuredPosts.length) % featuredPosts.length); }}>
                 <div className="featured-track" style={{ transform: `translateX(-${activeFeatured * 100}%)` }}>
                   {featuredPosts.map((post, index) => (
                     <Link href={`/post/${post.id}`} className="featured-slide" key={post.id} aria-label={`Featured find ${index + 1}: ${post.name || post.category}`}>
