@@ -200,7 +200,7 @@ export default function Home() {
             </div>
             <div className="hero-footnote"><span className="sparkle">✳</span> Fashion · Home · Beauty · Everyday finds</div>
           </div>
-          <div className="hero-art" aria-label="Top community finds, ranked by likes and engagement" onMouseEnter={() => setCarouselPaused(true)} onMouseLeave={() => setCarouselPaused(false)} onFocus={() => setCarouselPaused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setCarouselPaused(false); }}>
+          <div className="hero-art" style={{ minHeight: 390, position: "relative", display: "flex", alignItems: "center", justifyContent: "center", width: "100%", minWidth: 0 }} aria-label="Top community finds, ranked by likes and engagement" onMouseEnter={() => setCarouselPaused(true)} onMouseLeave={() => setCarouselPaused(false)} onFocus={() => setCarouselPaused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setCarouselPaused(false); }}>
             {featuredPosts.length > 0 ? (
               <div className="featured-carousel" onTouchStart={(event) => { carouselTouchStart.current = event.touches[0].clientX; }} onTouchEnd={(event) => { if (carouselTouchStart.current === null) return; const delta = event.changedTouches[0].clientX - carouselTouchStart.current; carouselTouchStart.current = null; if (Math.abs(delta) > 45 && featuredPosts.length > 1) setActiveFeatured((current) => (current + (delta < 0 ? 1 : -1) + featuredPosts.length) % featuredPosts.length); }}>
                 <div className="featured-track" style={{ transform: `translateX(-${activeFeatured * 100}%)` }}>
@@ -225,9 +225,9 @@ export default function Home() {
                 </>}
               </div>
             ) : (
-              <div className="editorial-stack" aria-hidden="true">
-                <div className="fallback-card fallback-card-back"><span>THE THREDORI EDIT</span><strong>OBJECTS<br />OF<br /><em>AFFECTION.</em></strong><small>STYLE · SPACES · FINDS</small></div>
-                <div className="fallback-card fallback-card-front"><span>ISSUE Nº 01</span><strong>GOOD THINGS<br />ARE BETTER<br /><i>SHARED.</i></strong><small>A COMMUNITY FOR CURIOUS EYES</small></div>
+              <div className="editorial-stack" aria-hidden="true" style={{ width: "min(100%, 530px)", height: 370, minHeight: 320, position: "relative", display: "block", visibility: "visible", opacity: 1 }}>
+                <div className="fallback-card fallback-card-back" style={{ position: "absolute", display: "flex", flexDirection: "column", justifyContent: "space-between", width: "62%", height: "83%", right: "2%", top: "2%", padding: 25, background: "#d9c6ae", color: "#4b4036", transform: "rotate(5deg)", boxShadow: "0 18px 42px rgba(42,34,27,.15)" }}><span>THE THREDORI EDIT</span><strong>OBJECTS<br />OF<br /><em>AFFECTION.</em></strong><small>STYLE · SPACES · FINDS</small></div>
+                <div className="fallback-card fallback-card-front" style={{ position: "absolute", display: "flex", flexDirection: "column", justifyContent: "space-between", width: "67%", height: "91%", left: "4%", top: 0, padding: 25, background: "#e9e0d4", color: "#2d2924", border: "9px solid #f8f5ef", transform: "rotate(-4deg)", boxShadow: "0 18px 42px rgba(42,34,27,.15)" }}><span>ISSUE Nº 01</span><strong>GOOD THINGS<br />ARE BETTER<br /><i>SHARED.</i></strong><small>A COMMUNITY FOR CURIOUS EYES</small></div>
                 <span className="art-stamp">GOOD<br />FINDS<br />ONLY</span>
               </div>
             )}
