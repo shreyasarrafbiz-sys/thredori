@@ -205,7 +205,7 @@ export default function Home() {
                       <div className="featured-overlay">
                         <span className="featured-label">THREDORI TOP PICKS · {String(index + 1).padStart(2, "0")}</span>
                         <strong>{post.name || "A community find"}</strong>
-                        <span>{post.category} <i>·</i> ▲ {post.likes} likes <i>·</i> {post.comments} comments</span>
+                        <span>{post.category} <i>·</i> ▲ {post.likes} upvotes</span>
                       </div>
                     </Link>
                   ))}
