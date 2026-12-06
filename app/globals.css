@@ -3,6 +3,9 @@
   --blush:#FAF8F4;--blush-deep:#D8CFC4;--blush-soft:#F1EBE3;--cotton:#FFFFFF;--cotton-line:#E9E2D9;--indigo:#252321;--indigo-text:#FFFFFF;--madder:#B96F59;--madder-text:#FFFFFF;--sage:#79866b;
   --shadow-soft:0 8px 26px rgba(42,34,27,.07);--shadow-lift:0 16px 36px rgba(42,34,27,.12);--font-editorial:Georgia,"Times New Roman",serif;--font-voice:Georgia,"Times New Roman",serif;--font-sans:Georgia,"Times New Roman",serif;
 }
-*{box-sizing:border-box}html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:var(--font-sans);min-height:100%}body{overflow-x:hidden}a{color:inherit;text-decoration:none}button,a,input{-webkit-tap-highlight-color:transparent}button{font-family:inherit;cursor:pointer}.app-content{margin-left:76px}.container{max-width:1240px;margin:0 auto;padding:0 16px}
+*{box-sizing:border-box}html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:Georgia,"Times New Roman",serif;min-height:100%}body{overflow-x:hidden}a{color:inherit;text-decoration:none}button,a,input{-webkit-tap-highlight-color:transparent}button{font-family:inherit;cursor:pointer}.app-content{margin-left:76px}.container{max-width:1240px;margin:0 auto;padding:0 16px}
 @keyframes softRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}@keyframes floatSoft{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-7px) rotate(2deg)}}@keyframes gentlePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}.page-rise{animation:softRise 520ms ease-out both}
 @media(max-width:640px){.app-content{margin-left:0}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+
+/* One consistent Georgia typeface across the interface; preserve semantic size hierarchy. */
+body, body *:not(svg):not(path):not([class*="icon"]){font-family:Georgia,"Times New Roman",serif !important}
