@@ -282,7 +282,7 @@ export default function Home() {
 
       <style jsx>{`
         .home-page{min-height:100vh;background:var(--paper)}.home-shell{max-width:1440px;margin:0 auto;padding:0 clamp(18px,4.4vw,68px)}
-        .hero{display:grid;grid-template-columns:1.02fr .98fr;gap:clamp(28px,6vw,90px);align-items:center;padding:clamp(76px,7vw,104px) 0 64px;border-bottom:1px solid var(--line)}
+        .hero{display:grid;grid-template-columns:1.02fr .98fr;gap:clamp(28px,5vw,72px);align-items:start;padding:clamp(34px,4vw,54px) 0 54px;border-bottom:1px solid var(--line)}
         .hero-copy{max-width:600px;transform:none;min-width:0}.eyebrow,.section-kicker{font-size:10px;letter-spacing:.18em;font-weight:700;color:var(--accent);text-transform:uppercase}
         h1{font-family:var(--font-editorial);font-weight:500;font-size:clamp(48px,6.2vw,82px);line-height:.99;letter-spacing:-.045em;color:var(--ink);margin:20px 0 22px}h1 em,h2 em{font-weight:500;color:var(--accent);font-style:italic}
         .hero-copy>p{max-width:430px;font-size:15px;line-height:1.8;color:var(--muted);margin:0}
