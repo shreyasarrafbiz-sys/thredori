@@ -206,7 +206,6 @@ export default function Home() {
               <a className="button-primary" href="#discover">Explore Thredori</a>
               <Link className="button-secondary" href={user ? "/new-post" : "/signup"}>Share your first find</Link>
             </div>
-            <div className="hero-footnote"><span className="sparkle">✳</span> Fashion · Home · Beauty · Everyday finds</div>
           </div>
           <div className="hero-art" style={{ minHeight: 0, position: "relative", display: "flex", alignItems: "flex-start", justifyContent: "center", width: "100%", minWidth: 0 }} aria-label="Top community finds, ranked by likes and engagement" onMouseEnter={() => setCarouselPaused(true)} onMouseLeave={() => setCarouselPaused(false)} onFocus={() => setCarouselPaused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setCarouselPaused(false); }}>
             {featuredPosts.length > 0 ? (
@@ -261,7 +260,7 @@ export default function Home() {
 
         <section className="discover-section" id="discover">
           <div className="section-heading">
-            <div><span className="section-kicker">THE COMMUNITY BOARD</span><h2>Finds worth <em>keeping.</em></h2><p>Fresh inspiration, shared by people with an eye for the good stuff.</p></div>
+            <div><span className="section-kicker">THE COMMUNITY BOARD</span></div>
             <span className="live-label"><i /> REAL COMMUNITY FINDS</span>
           </div>
           {loadingPosts ? <p className="status-message">Gathering the good finds…</p> :
