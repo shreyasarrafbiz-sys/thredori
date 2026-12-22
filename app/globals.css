@@ -1,28 +1,28 @@
 :root{
-  --paper:#FFF9F7;
-  --surface:#FFFEFD;
-  --ink:#39333B;
-  --accent:#C58D9B;
-  --sand:#F1E5E9;
-  --sand-soft:#F8EFF1;
-  --muted:#91858C;
-  --line:#EEE3E7;
-  --line-strong:#E3D3DA;
-  --blush:#FFF1F3;
-  --blush-deep:#E8C9D2;
-  --blush-soft:#FCEFF2;
-  --cotton:#FFFEFD;
-  --cotton-line:#EEE3E7;
-  --indigo:#DCD9EE;
-  --indigo-text:#39333B;
-  --madder:#C58D9B;
+  --paper:#F8F6FF;
+  --surface:#FDFCFF;
+  --ink:#343044;
+  --accent:#A99BCB;
+  --sand:#EAE6F5;
+  --sand-soft:#F2EFFA;
+  --muted:#817B91;
+  --line:#E8E3F1;
+  --line-strong:#DAD3EA;
+  --blush:#F0EDFA;
+  --blush-deep:#D7CDED;
+  --blush-soft:#F3F0FB;
+  --cotton:#FDFCFF;
+  --cotton-line:#E8E3F1;
+  --indigo:#DCD6F0;
+  --indigo-text:#343044;
+  --madder:#A99BCB;
   --madder-text:#FFFFFF;
-  --sage:#B8CDBF;
-  --lavender:#EEEAF8;
-  --butter:#F8F0D9;
-  --mint:#EAF3ED;
-  --shadow-soft:0 8px 26px rgba(105,75,88,.06);
-  --shadow-lift:0 16px 36px rgba(105,75,88,.10);
+  --sage:#C8D8D0;
+  --lavender:#E9E4F7;
+  --butter:#F5F0E2;
+  --mint:#E8F1EC;
+  --shadow-soft:0 8px 26px rgba(76,65,110,.06);
+  --shadow-lift:0 16px 36px rgba(76,65,110,.10);
   --font-editorial:Georgia,"Times New Roman",serif;
   --font-voice:Georgia,"Times New Roman",serif;
   --font-sans:Georgia,"Times New Roman",serif;
@@ -36,5 +36,5 @@ body, body *:not(svg):not(path):not([class*="icon"]){font-family:Georgia,"Times 
 
 
 /* Soft pastel palette accents for cards, filters and subtle interactive states. */
-::selection{background:#EBD7E0;color:#39333B}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #C58D9B;outline-offset:3px}
+::selection{background:#EBD7E0;color:#343044}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #A99BCB;outline-offset:3px}
