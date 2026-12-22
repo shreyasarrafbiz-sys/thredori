@@ -218,7 +218,6 @@ export default function Home() {
                           {post.mediaUrls.map((url, mediaIndex) => <img key={`${post.id}-${mediaIndex}`} src={url} alt={post.name || "Community post image"} />)}
                         </div>
                         <div className="featured-post-copy">
-                          <span className="featured-post-meta">TOP COMMUNITY FIND · {post.category}</span>
                           <h2>{post.name || "A community find"}</h2>
                           {post.note && <p>{post.note}</p>}
                           {post.likes !== null && <span className="featured-votes">↑ {post.likes} upvotes</span>}
