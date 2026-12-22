@@ -1,7 +1,31 @@
 :root{
-  --paper:#FAF8F4;--surface:#FFFFFF;--ink:#252321;--accent:#B96F59;--sand:#E8DFD3;--sand-soft:#F1EBE3;--muted:#8B897F;--line:#E9E2D9;--line-strong:#D8CFC4;
-  --blush:#FAF8F4;--blush-deep:#D8CFC4;--blush-soft:#F1EBE3;--cotton:#FFFFFF;--cotton-line:#E9E2D9;--indigo:#252321;--indigo-text:#FFFFFF;--madder:#B96F59;--madder-text:#FFFFFF;--sage:#79866b;
-  --shadow-soft:0 8px 26px rgba(42,34,27,.07);--shadow-lift:0 16px 36px rgba(42,34,27,.12);--font-editorial:Georgia,"Times New Roman",serif;--font-voice:Georgia,"Times New Roman",serif;--font-sans:Georgia,"Times New Roman",serif;
+  --paper:#FFF9F7;
+  --surface:#FFFEFD;
+  --ink:#39333B;
+  --accent:#C58D9B;
+  --sand:#F1E5E9;
+  --sand-soft:#F8EFF1;
+  --muted:#91858C;
+  --line:#EEE3E7;
+  --line-strong:#E3D3DA;
+  --blush:#FFF1F3;
+  --blush-deep:#E8C9D2;
+  --blush-soft:#FCEFF2;
+  --cotton:#FFFEFD;
+  --cotton-line:#EEE3E7;
+  --indigo:#DCD9EE;
+  --indigo-text:#39333B;
+  --madder:#C58D9B;
+  --madder-text:#FFFFFF;
+  --sage:#B8CDBF;
+  --lavender:#EEEAF8;
+  --butter:#F8F0D9;
+  --mint:#EAF3ED;
+  --shadow-soft:0 8px 26px rgba(105,75,88,.06);
+  --shadow-lift:0 16px 36px rgba(105,75,88,.10);
+  --font-editorial:Georgia,"Times New Roman",serif;
+  --font-voice:Georgia,"Times New Roman",serif;
+  --font-sans:Georgia,"Times New Roman",serif;
 }
 *{box-sizing:border-box}html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:Georgia,"Times New Roman",serif;min-height:100%}body{overflow-x:hidden}a{color:inherit;text-decoration:none}button,a,input{-webkit-tap-highlight-color:transparent}button{font-family:inherit;cursor:pointer}.app-content{margin-left:76px}.container{max-width:1240px;margin:0 auto;padding:0 16px}
 @keyframes softRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}@keyframes floatSoft{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-7px) rotate(2deg)}}@keyframes gentlePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}.page-rise{animation:softRise 520ms ease-out both}
@@ -9,3 +33,8 @@
 
 /* One consistent Georgia typeface across the interface; preserve semantic size hierarchy. */
 body, body *:not(svg):not(path):not([class*="icon"]){font-family:Georgia,"Times New Roman",serif !important}
+
+
+/* Soft pastel palette accents for cards, filters and subtle interactive states. */
+::selection{background:#EBD7E0;color:#39333B}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #C58D9B;outline-offset:3px}
